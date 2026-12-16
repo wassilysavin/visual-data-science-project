@@ -4,27 +4,30 @@
   "loader": "https://github.com/NeuromatchAcademy/course-content/blob/main/projects/neurons/load_steinmetz_decisions.ipynb",
   "timing": "https://neurostars.org/t/steinmetz-et-al-2019-dataset-questions/14539?page=6",
   "release": "Neuromatch Academy, Steinmetz decisions, OSF v5, 2020-07-23",
-  "hash_source": "OSF X-Waterbutler-Metadata, 2026-12-16",
+  "hash_source": "OSF API v2, version 5, 2026-12-16",
   "mice": 10,
   "sessions": 39,
   "parts": [
     {
       "name": "steinmetz_part1.npz",
-      "url": "https://osf.io/agvxh/download",
-      "bytes": 170735267,
-      "sha256": "dd888b66b18cf23f01d22f2715d68adc99019276bba5d4a85605c9c4509b7779"
+      "url": "https://files.ca-1.osf.io/v1/resources/hygbm/providers/osfstorage/5f13cd1e0596f6009f7a1d02?version=5",
+      "bytes": 87542157,
+      "sha256": "dd888b66b18cf23f01d22f2715d68adc99019276bba5d4a85605c9c4509b7779",
+      "metadata": "https://api.osf.io/v2/files/5f13cd1e0596f6009f7a1d02/"
     },
     {
       "name": "steinmetz_part2.npz",
-      "url": "https://osf.io/uv3mw/download",
-      "bytes": 128233651,
-      "sha256": "2bb8c0ef44beec8d50f6dab068c3b1fb54f4f7f814c54926c04f77d411a96a8f"
+      "url": "https://files.ca-1.osf.io/v1/resources/hygbm/providers/osfstorage/5f13cd1a0870f200a70a1c01?version=5",
+      "bytes": 70396940,
+      "sha256": "2bb8c0ef44beec8d50f6dab068c3b1fb54f4f7f814c54926c04f77d411a96a8f",
+      "metadata": "https://api.osf.io/v2/files/5f13cd1a0870f200a70a1c01/"
     },
     {
       "name": "steinmetz_part3.npz",
-      "url": "https://osf.io/ehmw2/download",
-      "bytes": 122777758,
-      "sha256": "2da149af3bc70d223c03c3ca4b25d4425472a3031bc42e98bbccbdc8b0c4d1bd"
+      "url": "https://files.ca-1.osf.io/v1/resources/hygbm/providers/osfstorage/5f13cd1a0870f200a70a1c06?version=5",
+      "bytes": 64101102,
+      "sha256": "2da149af3bc70d223c03c3ca4b25d4425472a3031bc42e98bbccbdc8b0c4d1bd",
+      "metadata": "https://api.osf.io/v2/files/5f13cd1a0870f200a70a1c06/"
     }
   ]
 }

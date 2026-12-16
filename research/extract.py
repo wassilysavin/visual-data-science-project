@@ -34,11 +34,11 @@ def peak_mib():
 def download(part):
     raw = subprocess.check_output([
         "curl", "--fail", "--silent", "--show-error", "--location", "--proto", "=https",
-        "--connect-timeout", "20", "--max-time", "300", "--max-filesize", str(part["bytes"]),
+        "--connect-timeout", "20", "--max-time", "2400", "--retry", "2", "--max-filesize", str(part["bytes"]),
         part["url"],
     ])
     if len(raw) != part["bytes"] or hashlib.sha256(raw).hexdigest() != part["sha256"]:
-        raise ValueError(f"{part['name']}: unexpected size or SHA-256, refusing to unpickle")
+        raise ValueError(f"{part['name']}: rejected {len(raw)} bytes, SHA-256 {hashlib.sha256(raw).hexdigest()}")
     return io.BytesIO(raw)
 
 

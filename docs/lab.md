@@ -34,3 +34,9 @@ Deterministic software checks, not a second experimental sample. Test synthetic 
 ### 2026-12-16 17:23 · Execution note before CI
 
 The local VD-01 run at `975dcba` is waiting for OSF. Schedule VD-01b, VD-02, VD-03 and QA-01 on a GitHub-hosted Ubuntu 24.04 runner with Python 3.11 and pinned analytical packages. Run the same extraction and analysis commands and `python -m pytest -q`. Record Git SHA, package versions, POSIX timing, peak RSS and all source checks in the Research artifact. Use the first fully verified run, compare files byte-for-byte on rerun. This checks implementation reproducibility on the same observations. It does not create independent scientific evidence.
+
+### 2026-12-16 17:26 · VD-01 and VD-01b · failed acquisition
+
+- Local `975dcba` stopped after 300.17 s, peak RSS 44,384,256 bytes, curl exit 28, first part incomplete (19,578,880 / 87,542,157 bytes). [Research run 49858292074](https://github.com/wassilysavin/visual-data-science-project/actions/runs/49858292074) at `3cf309c` stopped at the size/hash guard before decoding. Zero of three files accepted on either attempt. No scientific observations.
+- **Diagnosis.** OSF HEAD responses carried version 1 lengths even with version 5 metadata. The archive returned by GET and the OSF version API agree on smaller v5 lengths, totalling 222,040,199 bytes. The OSF file API supplied the same SHA-256 values as before.
+- **VD-01c, before retry.** Pin the direct version 5 URLs and version-specific sizes in the manifest, keep all SHA-256 checks and eligibility rules, allow longer downloads. Retry the registered workflow. QA-01 synthetic tests on macOS at `3cf309c` passed 12/12 in 1.04 s with `python3 -m pytest -q tests/test_research.py`. Local system timing lacked permission for clock-rate accounting. No response data entered these tests.
