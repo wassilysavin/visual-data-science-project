@@ -30,3 +30,7 @@ Same input, run and eligibility rules as VD-02. Explore whether wrong-side choic
 ### QA-01 · Verification protocol
 
 Deterministic software checks, not a second experimental sample. Test synthetic edge cases and independently recompute headline counts and contrasts from trial rows. Check consistent selection across four charts, tooltip counts, missing data, blank and tie handling, reset, keyboard operation and layout at 1366 × 768 and 1920 × 1080. Build Windows x64 on GitHub Actions, launch the release binary with WebView2, exercise selection and reset, record its screenshot and SHA-256. A failure blocks delivery until resolved and retested. Commands and versions will be logged with results.
+
+### 2026-12-16 17:23 · Execution note before CI
+
+The local VD-01 run at `975dcba` is waiting for OSF. Schedule VD-01b, VD-02, VD-03 and QA-01 on a GitHub-hosted Ubuntu 24.04 runner with Python 3.11 and pinned analytical packages. Run the same extraction and analysis commands and `python -m pytest -q`. Record Git SHA, package versions, POSIX timing, peak RSS and all source checks in the Research artifact. Use the first fully verified run, compare files byte-for-byte on rerun. This checks implementation reproducibility on the same observations. It does not create independent scientific evidence.
