@@ -1,13 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { init, use } from 'echarts/core'
 import { BarChart, BoxplotChart, HeatmapChart, ScatterChart } from 'echarts/charts'
-import { GridComponent, TooltipComponent, VisualMapComponent } from 'echarts/components'
+import { DataZoomInsideComponent, GridComponent, TooltipComponent, VisualMapComponent } from 'echarts/components'
 import { SVGRenderer } from 'echarts/renderers'
 import { Maximize2 } from 'lucide-react'
 import { mice, useSelection, type Snapshot } from './model'
 import { colors, options, mouseColor, type ChartName } from './options'
 
-use([SVGRenderer, GridComponent, TooltipComponent, VisualMapComponent,
+use([SVGRenderer, DataZoomInsideComponent, GridComponent, TooltipComponent, VisualMapComponent,
   HeatmapChart, BoxplotChart, BarChart, ScatterChart])
 
 export const titles = {
@@ -21,7 +21,7 @@ export const notes = {
   heatmap: 'Choose a cell to isolate a left and right contrast pair. Gray cells with matching contrasts have no discrimination score.',
   boxes: 'Each box spans the middle 50% of response times. The center line is the median. Whiskers mark the 10th and 90th percentiles. Choose a box to filter by gap.',
   composition: 'Every bar includes all trials at that contrast gap. Wrong-side choices and missing responses both reduce accuracy. Choose a segment to filter by gap.',
-  scatter: 'Each dot represents one recording session with valid timing. Choose a dot to inspect that session. Nearby sessions remain visible for context.',
+  scatter: 'Each dot represents one recording session with valid timing. Scroll to zoom and drag to pan. Choose a dot to inspect a session. Reopen this view to restore the scale.',
 }
 
 export function Plot({ name, view }: { name: ChartName; view: Snapshot }) {
@@ -33,8 +33,10 @@ export function Plot({ name, view }: { name: ChartName; view: Snapshot }) {
     function render() {
       const large = element.clientWidth > 790 && element.clientHeight > 200
       const size = large ? 13 : 11
+      const zoom = name === 'scatter' && element.closest('dialog')
       chart.setOption({
         ...option,
+        ...(zoom && { dataZoom: [{ type: 'inside', xAxisIndex: 0 }, { type: 'inside', yAxisIndex: 0 }] }),
         grid: { ...option.grid, ...(large && { left: 80, bottom: 56, top: 14 }) },
         ...Object.fromEntries((['xAxis', 'yAxis'] as const).map(key => {
           const axis = option[key]

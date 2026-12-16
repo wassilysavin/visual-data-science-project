@@ -22,7 +22,7 @@ const base = {
   animation: false, textStyle: { fontFamily: font, color: colors.ink },
   grid: { top: 10, bottom: 45, left: 67, right: 22, outerBoundsMode: 'none' },
   tooltip: {
-    renderMode: 'html', trigger: 'item', appendTo: (el: HTMLElement) => el.closest('dialog') || document.body, enterable: false, showDelay: 40,
+    renderMode: 'html', trigger: 'item', appendTo: (el: HTMLElement) => el.closest('dialog') || document.body, enterable: false, showDelay: 0,
     transitionDuration: 0, borderWidth: 0, backgroundColor: '#112841', padding: [11, 14],
     textStyle: { color: '#fff', fontSize: 12, fontFamily: font },
     extraCssText: 'line-height:1.75; border-radius:8px; box-shadow:0 6px 22px #19344a24; pointer-events:none;',
