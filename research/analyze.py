@@ -257,19 +257,42 @@ def analyze(payload):
     }
 
 
-def write_json(path, result):
+def dashboard(payload: dict, result: dict) -> dict:
+    sessions = {}
+    for mouse, session, _, left, right, choice, _, rt, _ in payload["rows"]:
+        if left == right:
+            continue
+        latency = rt if choice != "N" and rt is not None and rt >= 0 else None
+        sessions.setdefault((mouse, session), []).append([left, right, choice, latency])
+    audit = result["audit"]
+    return {
+        "sessions": [
+            {"mouse": mouse, "id": session, "trials": rows}
+            for (mouse, session), rows in sessions.items()
+        ],
+        "excluded": {
+            "blank": audit["blank"]["n"],
+            "withheld": audit["blank"]["correct_withholds"],
+            "ties": audit["nonzero_ties"]["n"],
+        },
+        "effects": result["primary"]["effects"],
+    }
+
+
+def write_json(path: Path, result: dict, *, compact: bool = False) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    text = json.dumps(result, indent=2, allow_nan=False, default=lambda x: x.item())
+    style = {"separators": (",", ":")} if compact else {"indent": 2}
+    text = json.dumps(result, allow_nan=False, default=lambda x: x.item(), **style)
     path.write_text(text + "\n", encoding="utf-8")
 
 
-def main():
+def main() -> None:
     raw = (ROOT / "data/trials.json").read_bytes()
-    result = analyze(json.loads(raw))
+    payload = json.loads(raw)
+    result = analyze(payload)
     result["trials_sha256"] = hashlib.sha256(raw).hexdigest()
-    effects = result["primary"]["effects"]
     write_json(ROOT / "reports/results.json", result)
-    write_json(ROOT / "data/effects.json", effects)
+    write_json(ROOT / "data/dashboard.json", dashboard(payload, result), compact=True)
     print(f'{result["overall"]["n"]}/{result["audit"]["records"]} unequal trials')
 
 

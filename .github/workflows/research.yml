@@ -2,11 +2,14 @@ name: Research
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [research]
     paths:
       - .github/workflows/research.yml
       - 'research/**'
       - requirements.txt
+      - pytest.ini
+      - data/**
+      - reports/results.json
       - 'tests/*.py'
 
 permissions:

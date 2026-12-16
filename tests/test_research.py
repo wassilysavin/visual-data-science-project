@@ -3,7 +3,7 @@ import json
 import numpy as np
 import pytest
 
-from research.analyze import COLUMNS, analyze, effect, prepare, write_json
+from research.analyze import COLUMNS, analyze, dashboard, effect, prepare, write_json
 
 
 def trials(*records):
@@ -41,6 +41,31 @@ def test_outcomes_and_movement_are_distinct():
     assert (overall["rt_n"], overall["median_rt_ms"]) == (2, 50)
     for key in ["by_gap", "by_maximum", "by_contrast", "by_maximum_and_gap"]:
         assert sum(row["n"] for row in result[key]) == overall["n"]
+
+
+def test_dashboard_round_trip(tmp_path) -> None:
+    data = trials(
+        ("Z", "1", 0, 0, "N", None),
+        ("Z", "1", 0, 0, "L", 20),
+        ("Z", "1", 25, 25, "R", 200),
+        ("Z", "1", 100, 25, "L", 0),
+        ("Z", "1", 100, 50, "N", 120),
+        ("A", "1", 0, 25, "R", None),
+        ("A", "1", 100, 50, "R", -10),
+        ("A", "2", 50, 25, "R", 100),
+    )
+    result = analyze(data)
+    path = tmp_path / "dashboard.json"
+    write_json(path, dashboard(data, result), compact=True)
+    assert json.loads(path.read_text()) == {
+        "sessions": [
+            {"mouse": "Z", "id": "1", "trials": [[100, 25, "L", 0], [100, 50, "N", None]]},
+            {"mouse": "A", "id": "1", "trials": [[0, 25, "R", None], [100, 50, "R", None]]},
+            {"mouse": "A", "id": "2", "trials": [[50, 25, "R", 100]]},
+        ],
+        "excluded": {"blank": 2, "withheld": 1, "ties": 1},
+        "effects": result["primary"]["effects"],
+    }
 
 
 def test_equal_mouse_weights_mirrors_and_session_identity():

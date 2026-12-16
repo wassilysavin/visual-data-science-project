@@ -27,15 +27,15 @@ def strict_json(raw):
 
 
 @lru_cache(maxsize=1)
-def snapshot():
+def snapshot() -> tuple[list[Trial], dict, dict]:
     raw = (ROOT / "data/trials.json").read_bytes()
     data = strict_json(raw)
     report = strict_json((ROOT / "reports/results.json").read_bytes())
-    effects = strict_json((ROOT / "data/effects.json").read_bytes())
+    dashboard = strict_json((ROOT / "data/dashboard.json").read_bytes())
     assert sha256(raw).hexdigest() == report["trials_sha256"]
-    assert effects == report["primary"]["effects"]
+    assert dashboard["effects"] == report["primary"]["effects"]
     assert tuple(data["columns"]) == Trial._fields
-    return [Trial(*row) for row in data["rows"]], report, effects
+    return [Trial(*row) for row in data["rows"]], report, dashboard
 
 
 def outcomes(rows):
@@ -50,14 +50,42 @@ def outcomes(rows):
     return hits, len(rows) - hits - omissions, omissions, times
 
 
-def test_frozen_population():
-    rows, report, effects = snapshot()
+def test_frozen_population() -> None:
+    rows, report, dashboard = snapshot()
+    effects = dashboard["effects"]
     assert len({r[:3] for r in rows}) == len(rows) == report["audit"]["records"]
     assert len({r.mouse for r in rows}) == report["audit"]["mice"] == 10
     assert len({r[:2] for r in rows}) == report["audit"]["sessions"] == 39
     assert all(r.rt is None or isfinite(r.rt) for r in rows)
     assert effects["seed"] == 42 and effects["draws"] == 10_000
     assert effects["hard"] == [100, 50] and effects["easy"] == [100, 25]
+
+
+def test_dashboard_parity() -> None:
+    rows, report, dashboard = snapshot()
+    assert set(dashboard) == {"sessions", "excluded", "effects"}
+    blanks = [r for r in rows if r.left == r.right == 0]
+    excluded = dashboard["excluded"]
+    assert excluded == {
+        "blank": len(blanks),
+        "withheld": sum(r.choice == "N" for r in blanks),
+        "ties": sum(r.left == r.right > 0 for r in rows),
+    }
+    expected = []
+    for r in rows:
+        if r.left != r.right:
+            rt = None if r.choice == "N" or r.rt is None or r.rt < 0 else r.rt
+            expected.append((r.mouse, r.session, r.left, r.right, r.choice, rt))
+    sessions = dashboard["sessions"]
+    assert [(s["mouse"], s["id"]) for s in sessions] == list(dict.fromkeys(r[:2] for r in expected))
+    decoded = []
+    for session in sessions:
+        assert set(session) == {"mouse", "id", "trials"}
+        for values in session["trials"]:
+            decoded.append((session["mouse"], session["id"], *values))
+    assert decoded == expected
+    assert len(decoded) == report["overall"]["n"]
+    assert len(decoded) + excluded["blank"] + excluded["ties"] == len(rows)
 
 
 def test_frozen_headline():
@@ -90,8 +118,9 @@ def differences(rows):
     return {key: a - b for key, a, b in zip(METRICS, *arms) if a is not None and b is not None}
 
 
-def test_frozen_mouse_and_session_pairs():
-    rows, report, effects = snapshot()
+def test_frozen_mouse_and_session_pairs() -> None:
+    rows, report, dashboard = snapshot()
+    effects = dashboard["effects"]
     primary = report["primary"]
     for level, fields in [("mouse", 1), ("session", 2)]:
         groups = defaultdict(list)
