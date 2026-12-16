@@ -1,0 +1,16 @@
+/work/
+/outputs/
+node_modules/
+dist/
+*.exe
+*.npz
+*.npy
+.venv/
+.pytest_cache/
+__pycache__/
+*.pyc
+.DS_Store
+*.tsbuildinfo
+playwright-report/
+test-results/
+.env*
