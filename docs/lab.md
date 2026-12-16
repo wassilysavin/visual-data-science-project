@@ -55,3 +55,11 @@ The local VD-01 run at `975dcba` is waiting for OSF. Schedule VD-01b, VD-02, VD-
 ### 2026-12-16 17:29 · QA-01 · local repeat
 
 macOS repeat at `3285d2e` with `PYTHONPATH=work/pydeps` and Python 3.9.6. Analysis took 1.05 s. Both JSON results were byte-identical to the Ubuntu artifact (2/2). Initial local pytest discovery included temporary third-party packages and was interrupted. Added a project test path and reran `python3 -m pytest -q tests`. All 15/15 passed in 0.81 s. An unrelated urllib3 warning identified LibreSSL in the system Python. Downloading uses curl. Next verify rendered chart values against the same measurements.
+
+### 2026-12-16 17:33 · QA-01 · interface and packaging
+
+Post-run detail for the interrupted pytest discovery above: it reached 53 passes, 287 third-party setup errors and 352 warnings in 34.07 s. Those packages are outside the project suite. The first dependency installation was interrupted and npm subsequently reported insufficient disk space. Cleaning locally generated npm metadata and using the cross-platform lock resolved it. Initial Chrome review at 1366×768, 1920×1080 and 1280×720 showed four charts without document overflow. A missing favicon caused an HTTP 404. Added the local mark and increased axis text for large panels.
+
+At `1caef80` plus the tests committed with this entry, `npm test` passed 7/7 in 267 ms. Compared results with Python by mouse, session, contrast pair, gap and both primary arms. `npm run build` passed (1.59 s Vite stage). Environment Node 25.6.1, npm 11.9.0, Vitest 3.2.7 and Vite 7.3.8.
+
+**Before Windows verification.** Run the Windows workflow with Node 24, Go 1.27.5, Wails 3.1.0, x64, no CGO. Local attempts to download the Go toolchain timed out. Use CI to finish and verify the module lock. Run `node scripts/smoke.mjs release/VisualDecisions.exe` with an isolated WebView2 profile and a test-only loopback debugging port. Apply the QA-01 acceptance criteria, preserve screenshots and verify the downloaded digest. Repeat on the locked revision.
