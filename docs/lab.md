@@ -63,3 +63,11 @@ Post-run detail for the interrupted pytest discovery above: it reached 53 passes
 At `1caef80` plus the tests committed with this entry, `npm test` passed 7/7 in 267 ms. Compared results with Python by mouse, session, contrast pair, gap and both primary arms. `npm run build` passed (1.59 s Vite stage). Environment Node 25.6.1, npm 11.9.0, Vitest 3.2.7 and Vite 7.3.8.
 
 **Before Windows verification.** Run the Windows workflow with Node 24, Go 1.27.5, Wails 3.1.0, x64, no CGO. Local attempts to download the Go toolchain timed out. Use CI to finish and verify the module lock. Run `node scripts/smoke.mjs release/VisualDecisions.exe` with an isolated WebView2 profile and a test-only loopback debugging port. Apply the QA-01 acceptance criteria, preserve screenshots and verify the downloaded digest. Repeat on the locked revision.
+
+### 2026-12-16 17:36 · QA-01 · linked views
+
+The first automated scatter click landed on an overlapping marker. The next run reached the keyboard test, where ArrowDown did not commit the macOS selector. The subsequent run caught five delayed tooltip callbacks after chart disposal. Switched to the outermost marker for a deterministic click, added zoom and pan to the enlarged scatterplot, selected the mouse by typing its initial and removed the tooltip delay. Overlapping marks remain at the default scale. Every session can also be selected by name.
+
+`npm run build && node scripts/browser.mjs`, Chrome 159.0.8154.60 with Playwright 1.66.0 on macOS, passed after these changes. Verified all 10/10 mice, 39/39 sessions, 12/12 unequal cells, 2/2 paired arms, 4/4 chart interactions and enlarged views, zoom, reset, keyboard selection and the methods table. Four plots fit each of three viewports (1280×720, 1366×768, 1920×1080). No external requests or JS errors. No performance benchmark. Source revision is the commit containing this entry. Next rerun the Windows smoke test with the dependency graph locked from the first build.
+
+[First Windows job](https://github.com/wassilysavin/visual-data-science-project/actions/runs/49860486637) at `4c91b11` passed the actual EXE launch check. It predates the browser fixes. Its module artifact SHA-256 `53e8660cc55f18b6253ad1df262c539f0c0517f14dd7ba0d763a0242b45741c8` was verified before adopting the lock.
