@@ -71,3 +71,11 @@ The first automated scatter click landed on an overlapping marker. The next run 
 `npm run build && node scripts/browser.mjs`, Chrome 159.0.8154.60 with Playwright 1.66.0 on macOS, passed after these changes. Verified all 10/10 mice, 39/39 sessions, 12/12 unequal cells, 2/2 paired arms, 4/4 chart interactions and enlarged views, zoom, reset, keyboard selection and the methods table. Four plots fit each of three viewports (1280×720, 1366×768, 1920×1080). No external requests or JS errors. No performance benchmark. Source revision is the commit containing this entry. Next rerun the Windows smoke test with the dependency graph locked from the first build.
 
 [First Windows job](https://github.com/wassilysavin/visual-data-science-project/actions/runs/49860486637) at `4c91b11` passed the actual EXE launch check. It predates the browser fixes. Its module artifact SHA-256 `53e8660cc55f18b6253ad1df262c539f0c0517f14dd7ba0d763a0242b45741c8` was verified before adopting the lock.
+
+### 2026-12-16 17:38 · QA-02 · preview protocol
+
+Prepare a single-file local preview for macOS from the same React source and fixed data as the Windows build. Run `node tools/preview.mjs`, then open the HTML via file URL with Playwright and Chrome offline. Expect four rendered plots, a readable local mark, 6,729 initial trials, 617 in the 100% vs 50% comparison, then 6,729 after reset. Stop on any external request, script error or mismatch. This is a deterministic packaging test, with no scientific changes.
+
+**QA-02 observations.** The preview built in 1.67 s. All four plots rendered, 6,729 → 617 → 6,729 matched and the mark loaded. Zero external requests or script errors in the offline Chrome check. The preview is supplementary, with the same frozen inputs.
+
+**QA-01 Windows retry.** [Run 49861108800](https://github.com/wassilysavin/visual-data-science-project/actions/runs/49861108800) at `5c9eef6` passed the frontend checks and stopped before the executable build. All 23 lines in the Go checksum file appeared changed after checkout on Windows. Set explicit LF endings for Go files. Keep the strict lock check and rerun the same smoke protocol. No changes to data or analysis.

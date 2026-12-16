@@ -1,3 +1,6 @@
 *.json text eol=lf
 *.jsonl text eol=lf
 *.png binary
+go.mod text eol=lf
+go.sum text eol=lf
+*.go text eol=lf
