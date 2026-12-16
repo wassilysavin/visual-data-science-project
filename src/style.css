@@ -32,7 +32,7 @@ header {
   flex: 0 0 clamp(56px, 7.5vh, 74px); padding: 0 var(--edge);
 }
 .brand { font-size: clamp(18px, 1.45vw, 24px); font-weight: 630; letter-spacing: -.042em; white-space: nowrap }
-.brand svg { margin-right: 11px; width: clamp(32px, 2.65vw, 42px) }
+.brand img { margin-right: 11px; width: clamp(32px, 2.65vw, 42px) }
 .brand span { font-weight: 400; color: #cfdfeb; margin-left: .25em }
 nav { gap: 9px; font-size: clamp(12px, .92vw, 14px); font-weight: 500 }
 nav label { position: relative; border: 1px solid #466076; border-radius: 6px; background: #1c3852 }
@@ -101,6 +101,7 @@ footer span { gap: 7px }
 footer b { color: #8398aa }
 dialog { width: min(91vw, 1300px); max-height: 92dvh; padding: 0; margin: auto; border: none; background: white; color: inherit; border-radius: 14px; box-shadow: 0 14px 60px #10294138 }
 dialog::backdrop { background: #0e253f73; backdrop-filter: blur(3px) }
+dialog.info .panel-title { position: sticky; top: 0; background: white; z-index: 1 }
 dialog.info { width: min(780px, 90vw) }
 .modal-body { display: flex; flex-direction: column; padding: 12px 28px 22px }
 .modal-body .panel-title { padding: 0; min-height: 53px }
@@ -137,7 +138,7 @@ td:first-child, th:first-child { text-align: left }
 }
 @media (max-width: 1080px) {
   :root { --edge: 12px; --space: 9px }
-  .brand span, .brand svg { display: none }
+  .brand span, .brand img { display: none }
   nav label.active:nth-child(2) select { width: 149px }
   .metrics dd { display: block }
   .metrics dd span { display: block; margin-top: 2px }
