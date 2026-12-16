@@ -1,0 +1,86 @@
+name: Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/windows.yml
+      - 'build/**'
+      - 'data/**'
+      - 'public/**'
+      - 'scripts/**'
+      - 'src/**'
+      - 'tests/**'
+      - '*.go'
+      - 'go.*'
+      - 'package*.json'
+      - 'tsconfig*.json'
+      - 'vite*.ts'
+      - index.html
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.24.0'
+          cache: npm
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: go mod tidy
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: go-modules
+          if-no-files-found: error
+          path: |
+            go.mod
+            go.sum
+      - name: Build Windows x64
+        env:
+          CGO_ENABLED: '0'
+          GOARCH: amd64
+        run: go build -mod=readonly -tags production -trimpath -buildvcs=false -ldflags="-s -w -H windowsgui" -o release/VisualDecisions.exe .
+      - name: Check WebView2
+        run: |
+          $client = 'Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+          $paths = "HKLM:\SOFTWARE\WOW6432Node\$client", "HKCU:\Software\$client"
+          $version = Get-ItemPropertyValue -Path $paths -Name pv -ErrorAction SilentlyContinue
+          if (!$version -or $version -eq '0.0.0.0') {
+            $setup = Join-Path $env:RUNNER_TEMP 'MicrosoftEdgeWebview2Setup.exe'
+            Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $setup
+            $signature = Get-AuthenticodeSignature $setup
+            if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'CN=Microsoft Corporation,') {
+              throw 'Invalid WebView2 installer signature'
+            }
+            $installer = Start-Process $setup -ArgumentList '/silent', '/install' -PassThru -Wait
+            if ($installer.ExitCode -ne 0) { throw "WebView2 install failed: $($installer.ExitCode)" }
+          }
+      - name: Smoke test the executable
+        run: node scripts/smoke.mjs release/VisualDecisions.exe
+      - name: Checksum
+        working-directory: release
+        run: |
+          $hash = (Get-FileHash VisualDecisions.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  VisualDecisions.exe" | Set-Content -Encoding ascii SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: VisualDecisions-windows-x64
+          if-no-files-found: error
+          path: |
+            release/VisualDecisions.exe
+            release/SHA256SUMS
+            release/dashboard-*.png
+            release/smoke.log
