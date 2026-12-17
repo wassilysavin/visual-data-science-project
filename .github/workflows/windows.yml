@@ -7,7 +7,6 @@ on:
     paths:
       - .github/workflows/windows.yml
       - .gitattributes
-      - 'build/**'
       - 'data/**'
       - 'public/**'
       - 'scripts/**'
@@ -41,6 +40,11 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Verify the bundled interface
+        env:
+          BROWSER_CHANNEL: msedge
+          VERIFICATION_DIR: verification
+        run: node scripts/browser.mjs
       - run: go mod tidy -diff
       - name: Build Windows x64
         env:
@@ -62,19 +66,23 @@ jobs:
             $installer = Start-Process $setup -ArgumentList '/silent', '/install' -PassThru -Wait
             if ($installer.ExitCode -ne 0) { throw "WebView2 install failed: $($installer.ExitCode)" }
           }
-      - name: Smoke test the executable
-        run: node scripts/smoke.mjs release/VisualDecisions.exe
-      - name: Checksum
-        working-directory: release
+      - name: Verify the production executable
+        shell: powershell
         run: |
-          $hash = (Get-FileHash VisualDecisions.exe -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  VisualDecisions.exe" | Set-Content -Encoding ascii SHA256SUMS
+          $exe = 'release\VisualDecisions.exe'
+          $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $log = .\scripts\smoke.ps1 $exe
+          $log
+          $log | Set-Content -Encoding ascii verification\smoke.log
+          if ((Get-FileHash $exe -Algorithm SHA256).Hash -ne $hash) { throw 'Executable changed' }
+          "$hash  VisualDecisions.exe" | Set-Content -Encoding ascii verification\SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: VisualDecisions-verification
+          if-no-files-found: error
+          path: verification/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: VisualDecisions-windows-x64
           if-no-files-found: error
-          path: |
-            release/VisualDecisions.exe
-            release/SHA256SUMS
-            release/dashboard-*.png
-            release/smoke.log
+          path: release/VisualDecisions.exe
