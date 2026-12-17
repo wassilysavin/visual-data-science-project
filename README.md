@@ -1,6 +1,10 @@
 # Visual Decisions in Mice
 
-An offline Windows x64 dashboard for exploring how stimulus contrast relates to accuracy, response choices and reaction time. Filter by mouse, session or contrast. Select a chart mark to focus the dashboard. Select it again to clear the filter.
+An offline Windows x64 dashboard for exploring how stimulus contrast relates to accuracy, response choices and reaction time.
+
+![Visual Decisions dashboard with an accuracy heatmap, reaction time box plots, response outcomes and a scatterplot of accuracy versus reaction time across 39 sessions](docs/dashboard.png)
+
+Filter by mouse, session or contrast. Select a chart mark to focus the dashboard. Select it again to clear the filter.
 
 ## Run
 
