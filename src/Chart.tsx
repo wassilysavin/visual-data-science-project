@@ -77,7 +77,7 @@ export function Plot({
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const instance = useRef<ReturnType<typeof init> | null>(null)
-  const [large, setLarge] = useState(false)
+  const [layout, setLayout] = useState<'compact' | 'regular' | 'large'>('regular')
 
   useEffect(() => {
     const element = ref.current
@@ -88,7 +88,7 @@ export function Plot({
     const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect
       if (width <= 0 || height <= 0) return
-      setLarge(width > 790 && height > 200)
+      setLayout(width < 475 ? 'compact' : width > 790 && height > 200 ? 'large' : 'regular')
       chart.resize()
     })
     observer.observe(element)
@@ -100,7 +100,9 @@ export function Plot({
   }, [])
 
   useEffect(() => {
-    const option = options[name](view)
+    const compact = layout === 'compact'
+    const large = layout === 'large'
+    const option = options[name](view, compact)
     const size = large ? 13 : 11
     function scaleAxis(axis: typeof option.xAxis | typeof option.yAxis) {
       return {
@@ -114,6 +116,7 @@ export function Plot({
     instance.current?.setOption(
       {
         ...option,
+        tooltip: { ...option.tooltip, confine: compact },
         ...(zoom && {
           dataZoom: [
             { type: 'inside', xAxisIndex: 0 },
@@ -126,7 +129,7 @@ export function Plot({
       },
       { notMerge: true },
     )
-  }, [name, view, large, expanded])
+  }, [name, view, layout, expanded])
 
   return (
     <div className="plot-wrap">

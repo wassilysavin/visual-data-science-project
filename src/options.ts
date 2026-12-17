@@ -170,7 +170,7 @@ function boxes({ groups }: Snapshot) {
   }
 }
 
-function composition({ groups }: Snapshot) {
+function composition({ groups }: Snapshot, compact = false) {
   const bar = (key: 'correct' | 'wrong' | 'omitted', name: string, color: string) => ({
     type: 'bar',
     name,
@@ -184,7 +184,7 @@ function composition({ groups }: Snapshot) {
         value: pct,
         filter: String(g.gap),
         label: {
-          show: pct >= 5.5,
+          show: pct >= (compact ? 12 : 5.5),
           formatter: percent(pct, 0),
           position: 'inside',
           color: key === 'omitted' ? colors.ink : '#fff',

@@ -35,10 +35,17 @@ function log(message) {
   console.log(message)
 }
 if (output) await mkdir(output, { recursive: true })
-const server = await preview({ preview: { host: '127.0.0.1', port: 4192, open: false } })
+const target = process.argv[2]
+const server = target
+  ? null
+  : await preview({
+      base: '/visual-data-science-project/',
+      preview: { host: '127.0.0.1', port: 4192, open: false },
+    })
+const url = target || server.resolvedUrls.local[0]
 let browser
 try {
-  browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome' })
+  browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL })
   const page = await browser.newPage()
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -46,10 +53,12 @@ try {
     if (!r.ok() && r.status() !== 304) errors.push(r.status() + ' ' + r.url())
   })
   page.on('request', (r) => {
-    if (!r.url().startsWith(server.resolvedUrls.local[0])) errors.push(r.url())
+    if (!r.url().startsWith(url)) errors.push(r.url())
   })
   page.setDefaultTimeout(10000)
-  await page.goto(server.resolvedUrls.local[0])
+  await page.goto(url)
+  await page.getByTestId('trial-count').waitFor()
+  await page.locator('.brand img').evaluate((img) => img.decode())
   await page.evaluate(() => document.fonts.ready)
   const mouse = page.getByTestId('mouse-filter')
   const session = page.getByLabel('Session', { exact: true })
@@ -86,6 +95,35 @@ try {
 
   await check(all)
   log('Browser ' + browser.version() + ' · ' + fmt(all.length) + ' trials')
+  for (const width of [320, 390, 768]) {
+    await page.setViewportSize({ width, height: 844 })
+    await page.waitForFunction(() => {
+      const plots = [...document.querySelectorAll('[data-chart] svg')]
+      return (
+        plots.length === 4 &&
+        plots.every((plot) => {
+          const panel = plot.closest('[data-chart]')
+          return plot.clientHeight > 120 && Math.abs(plot.clientWidth - panel.clientWidth) < 2
+        })
+      )
+    })
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
+    if (output && width === 390) {
+      await page.screenshot({ path: join(output, 'dashboard-mobile.png'), fullPage: true })
+    }
+    if (width === 390) {
+      const [name, group] = mice.entries().next().value
+      await mouse.selectOption(name)
+      await check(group.flatMap((s) => s.trials))
+      await reset()
+      await page.getByText('Methods', { exact: true }).click()
+      const dialog = page.locator('dialog[open]')
+      await dialog.waitFor()
+      assert.ok(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth))
+      await dialog.getByRole('button', { name: 'Close' }).click()
+    }
+    log(width + 'px · four charts, no horizontal scroll')
+  }
   for (const [width, height] of [
     [1920, 1080],
     [1280, 720],
@@ -236,12 +274,12 @@ try {
   await check(mice.get(first).flatMap((s) => s.trials))
   await reset()
   assert.deepEqual(errors, [])
-  log('Dialogs, zoom, keyboard, reset and local-only resources passed')
+  log('Dialogs, zoom, keyboard, reset and same-site resources passed')
 } catch (error) {
   lines.push(error.stack)
   throw error
 } finally {
   await browser?.close()
-  await server.close()
+  await server?.close()
   if (output) await writeFile(join(output, 'browser.log'), lines.join('\n') + '\n')
 }

@@ -611,3 +611,130 @@ th:first-child {
     flex-basis: 48px;
   }
 }
+
+@media (max-width: 900px) {
+  #root {
+    height: auto;
+  }
+  header {
+    display: grid;
+    grid-template-columns: 1fr 1.16fr 1.16fr;
+    gap: 8px;
+    flex-basis: auto;
+    padding-block: 8px 12px;
+  }
+  .brand {
+    grid-area: 1 / 1 / 2 / 3;
+  }
+  nav {
+    display: contents;
+  }
+  nav button {
+    justify-self: end;
+    grid-row: 1;
+    gap: 4px;
+    padding: 6px;
+  }
+  .reset {
+    grid-column: 2;
+  }
+  .methods {
+    grid-column: 3;
+  }
+  .methods:before {
+    display: none;
+  }
+  nav label,
+  nav label:nth-child(n) select,
+  nav label.active:nth-child(n) select {
+    min-width: 0;
+    width: 100%;
+  }
+  nav label select {
+    height: 38px;
+    padding-inline: 8px 21px;
+  }
+  nav label svg {
+    right: 5px;
+  }
+  .summary {
+    padding-block: 16px;
+  }
+  .summary p {
+    font-size: 13px;
+  }
+  .charts {
+    grid-template: none / minmax(0, 1fr);
+    grid-auto-rows: clamp(310px, 52vw, 385px);
+    flex: none;
+  }
+  .panel-title {
+    min-height: 46px;
+  }
+  h2 {
+    font-size: 15px;
+  }
+  .mouse-key button {
+    font-size: 11px;
+    padding: 6px;
+  }
+  footer {
+    flex-direction: column;
+    padding: 12px 0;
+    gap: 6px;
+  }
+  .modal-body {
+    padding: 8px 12px 14px;
+  }
+  .modal-body h2 {
+    font-size: 17px;
+  }
+  .expanded .plot-wrap {
+    min-height: 220px;
+  }
+}
+@media (max-width: 660px) {
+  .metrics {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 12px;
+    padding-block: 12px;
+  }
+  .metrics > div:first-child {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 10px;
+  }
+  .metrics > div:nth-child(odd) {
+    border-right: 0;
+  }
+  .metrics > div:first-child dd {
+    display: flex;
+  }
+  .panel-title {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-block: 6px;
+  }
+  .legend {
+    order: 1;
+    width: 100%;
+  }
+  .mouse-key button {
+    padding: 5px;
+    font-size: 10px;
+  }
+  dialog,
+  dialog.info {
+    width: 96vw;
+  }
+  table {
+    font-size: 11px;
+  }
+  th,
+  td {
+    padding: 6px 3px;
+  }
+}
