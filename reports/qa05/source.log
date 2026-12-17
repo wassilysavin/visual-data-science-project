@@ -1,0 +1,20 @@
+
+up to date in 239ms
+
+added 88 packages in 1s
+
+> visual-decisions@1.0.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 2274 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                       0.72 kB │ gzip:   0.40 kB
+dist/assets/inter-latin-wght-normal-B-_oQOMI.woff2   48.37 kB
+dist/assets/index-DJHDAkVM.css                        9.47 kB │ gzip:   3.18 kB
+dist/assets/index-5MMrtnJ8.js                       384.27 kB │ gzip: 106.68 kB
+dist/assets/charts-DLx1JKip.js                      584.12 kB │ gzip: 198.07 kB
+✓ built in 1.56s
+16 source files, 6 matching web assets
