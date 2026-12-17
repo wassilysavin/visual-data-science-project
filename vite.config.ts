@@ -1,17 +1,16 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import tailwind from '@tailwindcss/vite'
 
 export default defineConfig({
   base: './',
-  plugins: [react(), tailwind()],
+  plugins: [react()],
   build: {
-    chunkSizeWarningLimit: 1100,
+    chunkSizeWarningLimit: 650,
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes('data/trials.json')) return 'trials'
           if (id.includes('/echarts/') || id.includes('/zrender/')) return 'charts'
+          return undefined
         },
       },
     },
